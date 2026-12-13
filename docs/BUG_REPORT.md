@@ -111,7 +111,7 @@ Theo mục 4.3 bài đọc buổi 4 và hướng dẫn Sprint 3, các test đỏ
 
 ## Bằng chứng CI và phạm vi xác minh
 
-Lượt CI [48731604539](https://github.com/letrungviet2005/Lab01_AutomationTesting/actions/runs/48731604539), commit `85e3904`, ngày 11/12/2026:
+Lượt CI [48731604539](https://github.com/letrungviet2005/toolshop-automation/actions/runs/48731604539), commit `85e3904`, ngày 11/12/2026:
 - Ba artifact PROD `report-chromium`, `report-firefox`, `report-webkit`: mỗi báo cáo 29 Passed.
 - `report-buggy`: 10 Failed, 18 Passed, 1 Error; 11 trace và 9 screenshot.
 - BUG-005 có log phản hồi và `test-results/tests-api-test-products-api-py-test-search-api-returns-only-matching-names-wrench/trace.zip` trong artifact.
@@ -123,7 +123,7 @@ Kết quả trên là baseline trước tích hợp BDD và hai tương tác UI;
 
 ## Đối chiếu suite tích hợp 33 case
 
-Lượt [48802339933](https://github.com/letrungviet2005/Lab01_AutomationTesting/actions/runs/48802339933), commit `6bc5deb`, ngày 11/12/2026:
+Lượt [48802339933](https://github.com/letrungviet2005/toolshop-automation/actions/runs/48802339933), commit `6bc5deb`, ngày 11/12/2026:
 
 | Môi trường / artifact | Kết quả đọc từ HTML |
 | --- | --- |
@@ -145,10 +145,12 @@ Tải artifact `report-buggy` của lượt trên để xem HTML, screenshot và
 
 ## Minh chứng hiện hành cho bản FINAL
 
-[CI 48807007186](https://github.com/letrungviet2005/Lab01_AutomationTesting/actions/runs/48807007186),
-commit `525c083`, ngày 11/12/2026, đã được đọc từng HTML artifact: PROD mỗi trình duyệt 33 Passed,
-BUGGY 13 Failed / 19 Passed / 1 Error, có 14 trace và 12 screenshot. Cây mã commit merge `f1735cb`
-giống hệt `525c083`. Các lượt CI nêu trước đó được giữ làm bằng chứng lịch sử của từng mốc.
+- **Lượt CI trên `main`:** [CI main 49100942835](https://github.com/letrungviet2005/toolshop-automation/actions/runs/49100942835),
+  nhánh `main`, commit `4c02f80` (sau khi merge [PR #5](https://github.com/letrungviet2005/toolshop-automation/pull/5)), ngày 13/12/2026, đã đọc từng HTML artifact:
+  PROD mỗi trình duyệt (`report-chromium`, `report-firefox`, `report-webkit`) đạt **33 Passed**,
+  BUGGY (`report-buggy`) đạt **13 Failed / 19 Passed / 1 Error**, có **14 trace và 12 screenshot**.
+- **Mốc PR #4 trước tích hợp:** [CI 48807007186](https://github.com/letrungviet2005/toolshop-automation/actions/runs/48807007186),
+  commit `525c083`, ngày 11/12/2026, PROD mỗi trình duyệt 33 Passed, BUGGY 13 Failed / 19 Passed / 1 Error, 14 trace và 12 screenshot. Cây mã commit merge `f1735cb` giống hệt `525c083`. Các lượt CI nêu trước đó được giữ làm bằng chứng lịch sử của từng mốc.
 
 Bảng đối chiếu dưới đây giữ **5 nguyên nhân độc lập**, không cộng theo số case:
 

@@ -1,12 +1,12 @@
 # Toolshop Automation Testing — bản tích hợp FINAL
 
-[![CI main](https://github.com/letrungviet2005/Lab01_AutomationTesting/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/letrungviet2005/Lab01_AutomationTesting/actions/workflows/ci.yml)
+[![CI main](https://github.com/letrungviet2005/toolshop-automation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/letrungviet2005/toolshop-automation/actions/workflows/ci.yml)
 
 Kiểm thử Toolshop bằng Python 3.12, pytest và Playwright: Page Object Model, API,
 route/mock, data-driven, BDD, CI Chromium/Firefox/WebKit và hồi quy trên BUGGY.
 
-**Trạng thái nộp: đang chờ đưa bản đầy đủ vào `main` và bổ sung ảnh CI trên `main`.**
-Bộ tích hợp có 33 case. Không dùng badge hoặc lượt CI trên PR để kết luận `main` đã sẵn sàng.
+**Trạng thái nộp: bản đầy đủ đã merge vào `main` qua [PR #5](https://github.com/letrungviet2005/toolshop-automation/pull/5) (`4c02f80`) và lượt CI [49100942835](https://github.com/letrungviet2005/toolshop-automation/actions/runs/49100942835) trên `main` đã xanh cả 3 trình duyệt.**
+Bộ tích hợp có 33 case, 4 artifact (3 báo cáo PROD + `report-buggy`) và 5 lỗi độc lập đủ bằng chứng.
 
 - [Báo cáo 5 lỗi có chứng cứ](docs/BUG_REPORT.md).
 - [Hướng dẫn Sprint 3](https://github.com/jameboykks/toolshop-practice/blob/main/docs/sprint-3.md).
@@ -15,13 +15,13 @@ Không có file đề v4 gốc trong repo; các mục 3.12–3.13, 4, 6 và 7 đ
 
 ## Thành viên và minh chứng công việc
 
-Repo Public. Quyền và review được kiểm tra ngày 11/12/2026:
+Repo Public (`letrungviet2005/toolshop-automation`). Quyền và review được kiểm tra ngày 13/12/2026:
 
 | Thành viên | Quyền / minh chứng đã xác minh | Phần còn cần nhóm xác nhận |
 | --- | --- | --- |
-| `letrungviet2005` | Chủ repo, Admin; tác giả PR #1, #3, #2, #4 | Phân chia người trực tiếp viết từng phần code và tái hiện lỗi thủ công |
-| `DinhDuong1610` | Write; GitHub ghi nhận APPROVED trên `#3`, `#2`, `#4` (và `#1` ở `4c84d47`, sau đó bị dismiss khi `#3` merge vào `sprint-1/smoke-tests`) | Approval cho PR đưa bản FINAL vào `main`; phần code phụ trách để vấn đáp |
-| `meomeohuhu` | Write; GitHub ghi nhận APPROVED trên `#2` và `#4` | Approval cho PR đưa bản FINAL vào `main`; phần code phụ trách để vấn đáp |
+| `letrungviet2005` | Chủ repo, Admin; tác giả PR #1, #2, #3, #4, #5 | Phân chia người trực tiếp viết từng phần code và tái hiện lỗi thủ công |
+| `DinhDuong1610` | Write; GitHub ghi nhận APPROVED trên `#1` (lần 1 ở `4c84d47` bị dismiss khi `#3` merge vào `sprint-1/smoke-tests`, sau đó APPROVED lại ở `e28ddf9`), `#2` (`be4c794`, trước merge), `#3` (`298e46a`, trước merge), `#4` (`c27c38b`) và `#5` (`f8f3682`, trước merge vào `main`) | Phần code phụ trách để vấn đáp và xác nhận tái hiện lỗi thủ công |
+| `meomeohuhu` | Write; GitHub ghi nhận APPROVED trên `#2` (`be4c794`, sau merge) và `#4` (`525c083`, trước merge) | Phần code phụ trách để vấn đáp và xác nhận tái hiện lỗi thủ công |
 
 Không còn lời mời Pending. Bảng ghi dữ liệu PR/review, không dùng tên tác giả PR để suy ra người viết từng dòng code.
 
@@ -187,10 +187,12 @@ Giới hạn hai worker để tránh quá tải và dùng một rerun để ch�
 
 ### Bằng chứng đã xác minh
 
-[CI 48807007186](https://github.com/letrungviet2005/Lab01_AutomationTesting/actions/runs/48807007186),
-commit `525c083`, ngày 11/12/2026: HTML từng trình duyệt có **33 Passed**;
-BUGGY **13 Failed, 19 Passed, 1 Error**, có **14 trace, 12 screenshot**.
-Cây mã ở commit merge `f1735cb` giống hệt `525c083`, và giữ mốc 33 case của `c27c38b`.
+- **Trên `main` (hiện hành):** [CI main 49100942835](https://github.com/letrungviet2005/toolshop-automation/actions/runs/49100942835),
+  commit `4c02f80`, ngày 13/12/2026: 3 job PROD (`test (chromium)`, `test (firefox)`, `test (webkit)`) đều xanh với **33 Passed** trong từng báo cáo HTML;
+  `report-buggy` ghi nhận **13 Failed, 19 Passed, 1 Error**, có **14 trace, 12 screenshot**.
+- **Mốc lịch sử PR #4:** [CI 48807007186](https://github.com/letrungviet2005/toolshop-automation/actions/runs/48807007186),
+  commit `525c083`, ngày 11/12/2026: HTML từng trình duyệt có **33 Passed**;
+  BUGGY **13 Failed, 19 Passed, 1 Error**, có **14 trace, 12 screenshot**.
 
 Tổng lỗi có đủ cơ sở là **5**: BUG-001, BUG-002, BUG-004, BUG-005, BUG-006.
 Hai BDD case đỏ trùng BUG-002. BUG-003 và slider chưa cộng vào tổng; các ca setup,
@@ -199,10 +201,9 @@ Tái hiện thủ công bởi thành viên khác còn cần nhóm xác nhận.
 
 ### Ảnh minh chứng
 
-![CI ba trình duyệt trên PR BDD](docs/images/ci-pr-green.png)
+![CI ba trình duyệt xanh trên nhánh main](docs/images/ci-main-green.png)
 
-Ảnh trên là lượt PR `48720905078`, chưa phải main. Ảnh CI main sẽ được bổ sung
-sau khi bản đầy đủ merge và có lượt chạy thật; cập nhật bằng PR tài liệu.
+Ảnh chụp trực tiếp lượt chạy trên `main` ([CI 49100942835](https://github.com/letrungviet2005/toolshop-automation/actions/runs/49100942835), commit `4c02f80`), hiển thị nhánh `main` và cả 3 job `test (chromium)`, `test (firefox)`, `test (webkit)` xanh (job `regression on BUGGY` đỏ theo kỳ vọng với `continue-on-error: true`).
 
 ![Trace Viewer của kịch bản Claw Hammer số lượng 3](docs/images/trace-viewer.png)
 
@@ -212,8 +213,8 @@ Trace lỗi thật để chẩn đoán nằm trong artifact report-buggy.
 
 ## Sử dụng AI
 
-Lịch sử giữ [bản nháp 0e8c3ea](https://github.com/letrungviet2005/Lab01_AutomationTesting/commit/0e8c3ea)
-và [bản sửa 1f597ad](https://github.com/letrungviet2005/Lab01_AutomationTesting/commit/1f597ad).
+Lịch sử giữ [bản nháp 0e8c3ea](https://github.com/letrungviet2005/toolshop-automation/commit/0e8c3ea)
+và [bản sửa 1f597ad](https://github.com/letrungviet2005/toolshop-automation/commit/1f597ad).
 Commit không ghi tên sản phẩm/công cụ cụ thể; bảng mô tả phần code có thể đối chiếu trong Git.
 
 | Test | AI viết gì | Sai hoặc thiếu ở đâu | Sửa gì | Commit |
@@ -221,18 +222,15 @@ Commit không ghi tên sản phẩm/công cụ cụ thể; bảng mô tả phầ
 | `test_contact_without_subject_shows_error` | Bản nháp Contact dùng page.goto và locator trực tiếp, chỉ kiểm subject-error hiển thị | Không qua ROUTE_PREFIX/POM; chỉ kiểm hiện diện; thiếu docstring ba ý | Dùng ContactPage.open/submit và thuộc tính trang, kiểm nội dung Subject is required, thêm docstring | 0e8c3ea → 1f597ad |
 | `test_contact_non_empty_attachment_shows_error` | Không có trong bản nháp | Chưa kiểm quy tắc tệp rỗng của Toolshop | Bản sửa tạo tệp tmp_path có nội dung, gọi ContactPage.attach, kiểm File should be empty. | 1f597ad |
 
-## PR nghiệm thu và đường đưa bản cuối về main
+## PR nghiệm thu và trạng thái trên main
 
-| Buổi | PR | Trạng thái được kiểm tra ngày 11/12/2026 | Actions |
+| Buổi | PR | Trạng thái được kiểm tra ngày 13/12/2026 | Actions |
 | --- | --- | --- | --- |
-| 1 | [#1](https://github.com/letrungviet2005/Lab01_AutomationTesting/pull/1) | Open vào `main` (`e28ddf9`); review cũ ở `4c84d47` bị dismiss sau khi `#3` merge vào `sprint-1/smoke-tests`; thiếu Sprint 3 (`#4`) | [30 pass/browser](https://github.com/letrungviet2005/Lab01_AutomationTesting/actions/runs/48810303104) |
-| 2 | [#3](https://github.com/letrungviet2005/Lab01_AutomationTesting/pull/3) | Đã merge vào `sprint-1/smoke-tests` (`e28ddf9`); `DinhDuong1610` Approved trước merge | [30 pass/browser](https://github.com/letrungviet2005/Lab01_AutomationTesting/actions/runs/48807007687) |
-| 3 | [#2](https://github.com/letrungviet2005/Lab01_AutomationTesting/pull/2) | Đã merge vào `sprint-2/api-route-data` (`8746bd1`); `DinhDuong1610` và `meomeohuhu` Approved trước merge | [30 pass/browser](https://github.com/letrungviet2005/Lab01_AutomationTesting/actions/runs/48801926527) |
-| 4 | [#4](https://github.com/letrungviet2005/Lab01_AutomationTesting/pull/4) | Đã merge vào `sprint-2/bdd-ci` (`f1735cb`); `DinhDuong1610` và `meomeohuhu` Approved trước merge | [33 pass/browser + BUGGY](https://github.com/letrungviet2005/Lab01_AutomationTesting/actions/runs/48807007186) |
-
-`#2`, `#3`, `#4` đã merge vào các nhánh trung gian, chưa nằm trên `main` (`a1c66a1`).
-PR FINAL từ nhánh `final/submission` nhắm `main` gộp cả lịch sử `#1`/`#3`/`#2` (`e28ddf9`) lẫn `#4` (`f1735cb`) cùng tài liệu FINAL.
-Sau khi `DinhDuong1610` hoặc `meomeohuhu` approve và chủ repo merge PR FINAL vào `main`, kiểm tra lượt CI thật trên `main` (3 trình duyệt xanh + job BUGGY chạy đủ) rồi bổ sung ảnh CI `main` bằng PR tài liệu riêng nếu cần.
+| 1 | [#1](https://github.com/letrungviet2005/toolshop-automation/pull/1) | Đã đóng/merged vào `main` (`13/12/2026`) khi `#5` gộp `e28ddf9`; review cũ của `DinhDuong1610` ở `4c84d47` bị dismiss khi `#3` merge vào `sprint-1/smoke-tests`, sau đó `DinhDuong1610` Approved lại ở commit cuối `e28ddf9` | [30 pass/browser](https://github.com/letrungviet2005/toolshop-automation/actions/runs/48810303104) |
+| 2 | [#3](https://github.com/letrungviet2005/toolshop-automation/pull/3) | Đã merge vào `sprint-1/smoke-tests` (`e28ddf9`); `DinhDuong1610` Approved ở `298e46a` trước merge | [30 pass/browser](https://github.com/letrungviet2005/toolshop-automation/actions/runs/48807007687) |
+| 3 | [#2](https://github.com/letrungviet2005/toolshop-automation/pull/2) | Đã merge vào `sprint-2/api-route-data` (`8746bd1`); `DinhDuong1610` Approved ở `be4c794` trước merge (`meomeohuhu` Approved sau merge) | [30 pass/browser](https://github.com/letrungviet2005/toolshop-automation/actions/runs/48801926527) |
+| 4 | [#4](https://github.com/letrungviet2005/toolshop-automation/pull/4) | Đã merge vào `sprint-2/bdd-ci` (`f1735cb`); `DinhDuong1610` Approved ở `c27c38b`, `meomeohuhu` Approved ở commit cuối `525c083` trước merge | [33 pass/browser + BUGGY](https://github.com/letrungviet2005/toolshop-automation/actions/runs/48807007186) |
+| FINAL | [#5](https://github.com/letrungviet2005/toolshop-automation/pull/5) | Đã merge từ `final/submission` (`f8f3682`) vào `main` (`4c02f80`, `13/12/2026`); `DinhDuong1610` Approved ở commit cuối `f8f3682` trước merge | PR: [48819567971](https://github.com/letrungviet2005/toolshop-automation/actions/runs/48819567971) / `main`: [49100942835](https://github.com/letrungviet2005/toolshop-automation/actions/runs/49100942835) |
 
 Repo thực hành cá nhân tách riêng tại [toolshop-practice](https://github.com/letrungviet2005/toolshop-practice).
 Mốc 13/23/6 của bài cá nhân không dùng làm số test của đồ án nhóm.
