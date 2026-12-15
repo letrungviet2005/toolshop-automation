@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = [pytest.mark.api, pytest.mark.regression]
 KEYWORDS = json.loads(
     (Path(__file__).parents[2] / "data" / "search_keywords.json").read_text(encoding="utf-8")
 )

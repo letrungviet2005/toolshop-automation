@@ -5,6 +5,7 @@ from playwright.sync_api import expect
 from pages.account_page import AccountPage
 from pages.login_page import LoginPage
 
+pytestmark = [pytest.mark.ui, pytest.mark.regression]
 
 @pytest.mark.ui
 def test_login_empty_form_shows_required_errors(page):
@@ -13,8 +14,8 @@ def test_login_empty_form_shows_required_errors(page):
     Expected: 'Email is required' and 'Password is required' error messages are displayed."""
     login = LoginPage(page).open()
     login.submit_button.click()
-    expect(login.email_error).to_contain_text("Email is required")
-    expect(login.password_error).to_contain_text("Password is required")
+    expect(login.email_error).to_have_text("Email is required")
+    expect(login.password_error).to_have_text("Password is required")
 
 
 @pytest.mark.ui

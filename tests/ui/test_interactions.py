@@ -22,7 +22,7 @@ def test_price_slider_max_20_shows_only_products_up_to_20(page):
     assert all(0 < price <= 20 for price in prices), prices
 
 
-def test_footer_github_link_opens_in_new_tab(page):
+def test_footer_github_link_opens_in_new_tab(page, source_repository_url):
     """Goal: open the linked Toolshop source repository without leaving the shop.
     Precondition: the home page contains an external GitHub link in its footer.
     Expected: a distinct page opens at the Toolshop repository and the original catalog remains visible."""
@@ -31,7 +31,9 @@ def test_footer_github_link_opens_in_new_tab(page):
     github_tab = home.open_github_in_new_tab()
     try:
         assert github_tab is not page
-        expect(github_tab).to_have_url(re.compile(r"https://github\.com/testsmith-io/practice-software-testing(?:[/?#].*)?$"))
+        expect(github_tab).to_have_url(
+            re.compile(re.escape(source_repository_url) + r"(?:[/?#].*)?$")
+        )
         expect(page).to_have_url(original_url)
         expect(home.product_names.first).to_be_visible()
     finally:

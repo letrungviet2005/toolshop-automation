@@ -1,6 +1,28 @@
 """API tests for Toolshop user validation and authenticated profile access."""
 import pytest
 
+pytestmark = [pytest.mark.api, pytest.mark.regression]
+
+
+def test_register_response_does_not_expose_password(test_user):
+    """Goal: ensure registration does not return a password or password hash.
+    Precondition: the session registers a unique account through APIRequestContext.
+    Expected: the successful registration JSON has no password field."""
+    body = test_user["registration"]
+    assert "password" not in body, f"Registration must omit password; returned keys: {list(body)}"
+
+
+def test_login_with_own_account_returns_bearer_token(api, test_user):
+    """Goal: verify the login API returns a usable bearer token.
+    Precondition: a unique session account was registered by test_user.
+    Expected: HTTP 200, token_type bearer and a nonempty string access_token."""
+    response = api.post(
+        "/users/login", data={"email": test_user["email"], "password": test_user["password"]}
+    )
+    assert response.status == 200
+    body = response.json()
+    assert body["token_type"] == "bearer"
+    assert isinstance(body["access_token"], str) and body["access_token"]
 
 @pytest.mark.api
 def test_register_empty_body_returns_422_with_field_errors(api):

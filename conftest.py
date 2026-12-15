@@ -16,6 +16,7 @@ import pytest
 from playwright.sync_api import APIRequestContext, Playwright, expect
 
 from pages.base_page import BasePage
+from pages.login_page import LoginPage
 
 def _load_dotenv(path: Path = Path(__file__).with_name(".env")) -> None:
     """Read KEY=VALUE lines from .env. Variables already set in the shell win."""
@@ -47,6 +48,12 @@ def base_url() -> str:
 @pytest.fixture(scope="session")
 def api_url() -> str:
     return _require_env("API_URL")
+
+
+@pytest.fixture(scope="session")
+def source_repository_url() -> str:
+    """Expected external footer destination is configuration, just like the shop URLs."""
+    return _require_env("SOURCE_REPOSITORY_URL")
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -85,7 +92,7 @@ def github(playwright: Playwright) -> APIRequestContext:
 
 
 def strong_password() -> str:
-    """Toolshop rejects passwords found in data leaks, so never use welcome01 for new accounts."""
+    """Use a unique strong password instead of shared classroom credentials."""
     alphabet = string.ascii_letters + string.digits
     return "Qa!" + "".join(secrets.choice(alphabet) for _ in range(10)) + "1a"
 
@@ -119,7 +126,8 @@ def test_user(api: APIRequestContext) -> dict:
     email, password = new_email(), strong_password()
     response = register_user(api, email, password)
     assert response.status == 201, f"register failed: {response.status} {response.text()}"
-    return {"email": email, "password": password, "id": response.json()["id"]}
+    body = response.json()
+    return {"email": email, "password": password, "id": body["id"], "registration": body}
 
 
 @pytest.fixture(scope="session")
@@ -140,10 +148,7 @@ def auth_state(browser, base_url: str, test_user: dict, tmp_path_factory) -> str
     path = tmp_path_factory.mktemp("auth") / "state.json"
     context = browser.new_context(base_url=base_url)
     page = context.new_page()
-    page.goto(BasePage.route_prefix + "/auth/login")
-    page.get_by_test_id("email").fill(test_user["email"])
-    page.get_by_test_id("password").fill(test_user["password"])
-    page.get_by_test_id("login-submit").click()
+    LoginPage(page).open().login(test_user["email"], test_user["password"])
     expect(page).to_have_url(re.compile(r"/account$"))
     context.storage_state(path=str(path))
     context.close()

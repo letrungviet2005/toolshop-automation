@@ -4,6 +4,7 @@ from playwright.sync_api import expect
 
 from pages.contact_page import ContactPage
 
+pytestmark = [pytest.mark.ui, pytest.mark.regression]
 
 @pytest.mark.ui
 def test_contact_without_subject_shows_error(page):
@@ -16,7 +17,7 @@ def test_contact_without_subject_shows_error(page):
     contact.email.fill("minh.an@example.com")
     contact.message.fill("This is a validation check message with more than fifty characters.")
     contact.submit()
-    expect(contact.errors).to_contain_text(["Subject is required"])
+    expect(contact.errors).to_have_text(["Subject is required"])
 
 
 @pytest.mark.ui
@@ -35,4 +36,4 @@ def test_contact_non_empty_attachment_shows_error(page, tmp_path):
         message="This is a validation check message with more than fifty characters.",
     )
     contact.attach(sample).submit()
-    expect(contact.errors).to_contain_text(["File should be empty."])
+    expect(contact.errors).to_have_text(["File should be empty."])

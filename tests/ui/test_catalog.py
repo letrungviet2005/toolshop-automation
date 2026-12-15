@@ -4,6 +4,7 @@ from playwright.sync_api import expect
 
 from pages.home_page import HomePage
 
+pytestmark = [pytest.mark.ui, pytest.mark.regression]
 
 @pytest.mark.ui
 def test_search_unknown_keyword_shows_no_results_message(page):
@@ -31,15 +32,29 @@ def test_sort_by_price_orders_products(page, order):
 
 
 @pytest.mark.ui
+@pytest.mark.smoke
 def test_filter_category_hammer_shows_matching_products(page):
     """Goal: verify category filtering narrows the catalog to Hammer products.
     Precondition: home page is loaded and the Hammer category exists in the sidebar.
     Expected: filtered product list is non-empty and every displayed product name contains 'hammer'."""
     home = HomePage(page).open().filter_by_category("Hammer")
+    expect(home.filter_completed).to_be_visible()
     expect(home.product_names.first).to_be_visible()
     names = home.product_names.all_inner_texts()
     assert names, "Hammer filter returned no products"
     assert all("hammer" in name.lower() for name in names), names
+
+
+def test_catalogue_next_page_shows_other_products(page):
+    """Goal: navigate to the next catalogue page without depending on product IDs.
+    Precondition: the seeded catalogue has more than one page.
+    Expected: the next page renders its response and differs from the first page."""
+    home = HomePage(page).open()
+    expect(home.product_names.first).to_be_visible()
+    first_page_names = home.product_names.all_inner_texts()
+    expected_names = home.go_to_next_page().last_page_names
+    expect(home.product_names).to_have_text(expected_names)
+    assert expected_names and expected_names != first_page_names
 
 
 @pytest.mark.ui
