@@ -5,7 +5,7 @@ from pytest_bdd import given, parsers, scenarios, then, when
 
 from pages.home_page import HomePage
 
-pytestmark = [pytest.mark.bdd, pytest.mark.ui]
+pytestmark = [pytest.mark.bdd, pytest.mark.ui, pytest.mark.regression]
 
 scenarios("cart.feature")
 

@@ -1,14 +1,22 @@
-# Toolshop Automation Testing — bản tích hợp FINAL
+# Toolshop Automation Testing — hoàn thiện theo hướng dẫn đồ án
 
 [![CI main](https://github.com/letrungviet2005/toolshop-automation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/letrungviet2005/toolshop-automation/actions/workflows/ci.yml)
 
 Kiểm thử Toolshop bằng Python 3.12, pytest và Playwright: Page Object Model, API,
 route/mock, data-driven, BDD, CI Chromium/Firefox/WebKit và hồi quy trên BUGGY.
 
-**Trạng thái nộp: bản đầy đủ đã merge vào `main` qua [PR #5](https://github.com/letrungviet2005/toolshop-automation/pull/5) (`4c02f80`) và lượt CI [49100942835](https://github.com/letrungviet2005/toolshop-automation/actions/runs/49100942835) trên `main` đã xanh cả 3 trình duyệt.**
-Bộ tích hợp có 33 case, 4 artifact (3 báo cáo PROD + `report-buggy`) và 5 lỗi độc lập đủ bằng chứng.
+**Bản đang hoàn thiện ngày 15/12/2026 có 37 case**: bổ sung phân trang, phản hồi API
+500, đăng nhập trả token và kiểm tra đăng ký không lộ password; URL đích tab mới lấy
+từ môi trường. Bản 37 case nằm trên nhánh `feature/rubric-completion-20261215`, chưa
+được gán kết quả CI của bản 33 case trước đó.
 
-- [Báo cáo 5 lỗi có chứng cứ](docs/BUG_REPORT.md).
+Baseline trên `main` đã merge qua [PR #5](https://github.com/letrungviet2005/toolshop-automation/pull/5)
+và [PR #6](https://github.com/letrungviet2005/toolshop-automation/pull/6).
+[CI main mới nhất đã đối chiếu](https://github.com/letrungviet2005/toolshop-automation/actions/runs/49103008842)
+ở `3735d5e` xanh ba job PROD; job BUGGY đỏ theo kỳ vọng. Bằng chứng lịch sử 33 case
+và 5 lỗi độc lập được giữ ở các mục bên dưới.
+
+- [Báo cáo 7 lỗi có chứng cứ](docs/BUG_REPORT.md) (5 lỗi lịch sử và 2 lỗi xác minh cục bộ ngày 15/12).
 - [Hướng dẫn Sprint 3](https://github.com/jameboykks/toolshop-practice/blob/main/docs/sprint-3.md).
 - [Hướng dẫn tổng hợp của lớp](https://github.com/jameboykks/toolshop-practice/blob/main/docs/do-an-tung-buoc.md).
 Không có file đề v4 gốc trong repo; các mục 3.12–3.13, 4, 6 và 7 được đối chiếu qua hai hướng dẫn trên.
@@ -25,6 +33,12 @@ Repo Public (`letrungviet2005/toolshop-automation`). Quyền và review được
 
 Không còn lời mời Pending. Bảng ghi dữ liệu PR/review, không dùng tên tác giả PR để suy ra người viết từng dòng code.
 
+Phân công hoàn thiện cho ba người: `letrungviet2005` phụ trách API/POM/fixture,
+`meomeohuhu` phụ trách UI/BDD/route, `DinhDuong1610` phụ trách xác minh lỗi và tài liệu.
+Đây là phần việc cần mỗi người tự kiểm tra và ghi nhận, chưa khẳng định cả ba đã có
+commit. GitHub contributors ngày 15/12/2026 chỉ có `letrungviet2005` và `meomeohuhu`.
+Xem [checklist từng người và câu hỏi vấn đáp](docs/NGHIEM_THU_NHOM.md).
+
 ## Cấu trúc và Page Object Model
 
 ```text
@@ -37,7 +51,7 @@ pages/                     Locator và thao tác của từng trang
   contact_page.py          Form liên hệ và upload
   account_page.py          Trang tài khoản
 tests/ui/                  Smoke, catalog, giỏ, xác thực, route và tương tác
-tests/api/                 7 hàm / 11 case API bằng APIRequestContext
+tests/api/                 9 hàm / 13 case API bằng APIRequestContext
 tests/bdd/features/        cart.feature: 1 Outline, 2 dòng Examples
 tests/bdd/test_cart.py     Given/When/Then gọi Page Object
 data/search_keywords.json  Dữ liệu cho 4 case API tìm kiếm
@@ -79,6 +93,22 @@ Copy-Item .env.example .env
 ```
 
 Biến môi trường trong terminal ưu tiên hơn `.env`. Không commit `.env` hay dữ liệu đăng nhập.
+Nếu đã có `.env` từ bản cũ, thêm `SOURCE_REPOSITORY_URL` theo `.env.example` để test
+tab mới biết đích mong đợi. Chạy tại gốc repo bằng `.venv\Scripts\python.exe -m pytest`
+để tránh dùng nhầm môi trường Python của các bài Lab khác.
+
+macOS/Linux dùng cùng cấu hình:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+playwright install chromium firefox webkit
+cp .env.example .env
+python -m pytest -n 4
+python -m pytest -m smoke
+BASE_URL=https://with-bugs.practicesoftwaretesting.com API_URL=https://api-with-bugs.practicesoftwaretesting.com ROUTE_PREFIX=/# python -m pytest -n 2 --html=report-buggy.html --self-contained-html --tracing retain-on-failure --screenshot only-on-failure
+```
 
 ### PROD công khai
 
@@ -119,6 +149,51 @@ pytest -n 2 --tracing retain-on-failure --screenshot only-on-failure --html=repo
 BUGGY cục bộ: trong Bash chạy `SPRINT=sprint5-with-bugs bash toolshop/start.sh`, rồi
 đặt BASE_URL/API_URL localhost như trên và ROUTE_PREFIX `/#`. Giữ nguyên suite và assertion.
 BUGGY có ca đỏ và lỗi setup; xem phân loại trong BUG_REPORT, không cộng mọi test đỏ thành lỗi nghiệp vụ.
+Script khởi động làm mới nginx sau khi tạo lại API container để tránh giữ địa chỉ
+FastCGI cũ khi đổi SPRINT (đã quan sát lỗi 502 rồi xác minh hết lỗi sau khi làm mới).
+
+## Đối chiếu thang điểm của hướng dẫn
+
+Đây là tự đánh giá theo `do-an-tung-buoc.md` người học cung cấp, không thay điểm chấm
+của giảng viên. Điểm nhóm tối đa **8,0**, vấn đáp cá nhân tối đa **2,0**.
+
+1. **Page Object (1,0):** bảy lớp trang, BasePage, locator trong POM, không assertion
+   trong pages; fixture session cấu hình data-test.
+2. **UI (1,5):** 19 case chức năng, đủ sáu nhóm, có slider/upload/tab mới.
+3. **Data/fixture (0,5):** ba hàm parametrize, JSON, session/function, storage_state,
+   marker smoke/regression/ui/api/bdd.
+4. **API (1,0):** 13 case, APIRequestContext, GET/POST, 401/404/422, JSON và bearer token.
+5. **Route (0,5):** chặn ảnh, mock danh sách rỗng và HTTP 500, có kiểm giao diện.
+6. **BDD (0,5):** Scenario Outline với hai Examples và step gọi POM.
+7. **Git/GitHub (0,5):** repo Public, 6 PR đã merge, main bảo vệ bằng một approval và
+   ba status check; **chưa xác nhận đủ commit của ba người**. Contributors hiện mới có
+   hai người; không tự nhận trọn điểm mục này.
+8. **CI (1,0):** ba trigger, ba browser, fail-fast false, hai worker, một rerun PROD,
+   HTML/trace/screenshot và artifact riêng; BUGGY không rerun.
+9. **Regression BUGGY (1,5):** năm lỗi lịch sử và hai lỗi bổ sung có căn cứ, phân loại
+   nguyên nhân độc lập, ảnh và đối chiếu lượt chạy cục bộ mới trong BUG_REPORT.
+
+Trước đợt sửa, URL viết cứng trong test tab mới có nguy cơ **trừ 1,0 điểm**. Theo cách
+chấm nghiêm và chưa tính mục Git/GitHub khi thiếu commit thành viên, baseline ước tính
+**6,5/8,0**; nếu giảng viên cho một phần mục Git thì có thể cao hơn. Sau khi bỏ URL
+và kiểm chứng bản hoàn thiện, mục tiêu kỹ thuật là **7,5/8,0**. Còn 0,5 điểm Git cần
+đóng góp thật của thành viên và review/merge; 2,0 điểm vấn đáp phải bảo vệ trực tiếp.
+Không suy ra 10/10 từ số test pass.
+
+## Kiểm chứng cục bộ ngày 15/12/2026
+
+- PROD Chromium: **37 passed**.
+- PROD Firefox/WebKit: **59 passed** trong một lệnh; API chạy một lần, UI nhân hai,
+  BDD chạy ở browser đầu. Bổ sung smoke và BDD riêng trên WebKit: **9 passed**.
+- Sau khi sửa neo regex đích tab mới: test footer trên ba browser **3 passed**.
+- Sau khi giới hạn fixture kiểm trường đăng ký chỉ trả tên khóa: toàn bộ API và test
+  Continue Shopping độc lập trên Chromium **14 passed**.
+- BUGGY giữ suite/assertion: **14 failed, 22 passed, 1 error**; phân loại **7 lỗi độc lập**.
+- Kiểm tra URL trong mã, sleep, locator trong tests, assertion trong pages, docstring
+  ba ý, liên kết ảnh/tài liệu và `git diff --check`: đạt.
+
+Báo cáo HTML nằm ở `report-prod-*.html` và `report-buggy-20261215.html` trên máy chạy,
+được ignore khỏi Git. Đây là kết quả cục bộ, không thay thế CI của PR mới.
 
 ## BDD và phạm vi bộ kiểm thử
 
@@ -134,9 +209,11 @@ thêm số lượng → mở giỏ → kiểm sản phẩm, số lượng, tiề
 Mỗi dòng Examples tạo một case pytest. Step trong `tests/bdd/test_cart.py` dùng
 HomePage, ProductPage, CartPage; so số tiền bằng `pytest.approx`.
 
-Tổng 33 case: **11 API + 2 route + 2 BDD + 18 UI chức năng**. Marker smoke chọn
-**5 case** (4 UI gốc của Sprint 1 và API `/status`). Có test upload, slider và tab mới.
+Tổng 37 case: **13 API + 3 route + 2 BDD + 19 UI chức năng**. Marker smoke chọn
+**7 case** (sáu nhóm UI: tìm kiếm, bộ lọc, chi tiết, giỏ hàng, xác thực, liên hệ; và
+API `/status`). Có test upload, slider và tab mới.
 Hai hàm API parametrize tạo 4 case từ JSON và 2 case 4xx; UI sort tạo 2 chiều giá.
+Các file API/UI ngoài smoke và các kịch bản BDD có marker `regression`.
 
 ## Bảng test case
 
@@ -169,6 +246,10 @@ Hai hàm API parametrize tạo 4 case từ JSON và 2 case 4xx; UI sort tạo 2 
 | TC-25 | UI / Thanh trượt | `tests/ui/test_interactions.py::test_price_slider_max_20_shows_only_products_up_to_20` | Mở catalog; PageDown bốn lần trên thanh trượt; chờ phản hồi | Max 100 → 20 | Max 20, danh sách khớp phản hồi, mọi giá <= 20 |
 | TC-26 | UI / Tab mới | `tests/ui/test_interactions.py::test_footer_github_link_opens_in_new_tab` | Bắt page mới; bấm link GitHub footer; kiểm hai tab | Link repo Toolshop | Tab mới đúng repo, tab gốc giữ catalog |
 | TC-27 | BDD / Mua hàng | `tests/bdd/test_cart.py` (2 Examples) | Tìm → mở sản phẩm → thêm số lượng → mở giỏ → đối chiếu | pliers / Combination Pliers / 1; hammer / Claw Hammer / 3 | Đúng sản phẩm, số lượng, tiền dòng và tổng |
+| TC-28 | UI / Phân trang | `tests/ui/test_catalog.py::test_catalogue_next_page_shows_other_products` | Đọc trang đầu; bấm Next; đợi phản hồi và đối chiếu lưới | Dữ liệu catalog thật | Danh sách khớp phản hồi trang sau và khác trang đầu |
+| TC-29 | Route / Lỗi server | `tests/ui/test_network.py::test_home_when_product_api_fails_page_stays_usable` | Mock danh sách trả 500; mở trang và nhập tìm kiếm | HTTP 500 | Route thực sự chạy, lưới rỗng và ô tìm vẫn sửa được |
+| TC-30 | API / Đăng nhập | `tests/api/test_users_api.py::test_login_with_own_account_returns_bearer_token` | Đăng nhập tài khoản riêng; kiểm hợp đồng JSON | `test_user` | HTTP 200, token_type bearer và access_token không rỗng |
+| TC-31 | API / Dữ liệu nhạy cảm | `tests/api/test_users_api.py::test_register_response_does_not_expose_password` | Đối chiếu JSON đăng ký do fixture nhận được | Tài khoản riêng mới | Không trả trường password; assertion chỉ ghi tên khóa, không in mật khẩu |
 
 ## CI, artifact và bảo vệ main
 
@@ -221,6 +302,24 @@ Commit không ghi tên sản phẩm/công cụ cụ thể; bảng mô tả phầ
 | --- | --- | --- | --- | --- |
 | `test_contact_without_subject_shows_error` | Bản nháp Contact dùng page.goto và locator trực tiếp, chỉ kiểm subject-error hiển thị | Không qua ROUTE_PREFIX/POM; chỉ kiểm hiện diện; thiếu docstring ba ý | Dùng ContactPage.open/submit và thuộc tính trang, kiểm nội dung Subject is required, thêm docstring | 0e8c3ea → 1f597ad |
 | `test_contact_non_empty_attachment_shows_error` | Không có trong bản nháp | Chưa kiểm quy tắc tệp rỗng của Toolshop | Bản sửa tạo tệp tmp_path có nội dung, gọi ContactPage.attach, kiểm File should be empty. | 1f597ad |
+
+### Bổ sung ngày 15/12/2026 — công cụ OpenAI Codex
+
+Commit `e0b2ec5` giữ nguyên bản **AI draft** của đợt hoàn thiện. AI thêm bốn test
+TC-28–TC-31, sửa fixture đăng nhập qua POM, loại URL khỏi test, bổ sung marker,
+siết assertion và mẫu PR. Sau khi đọc lại, bổ sung neo đầu regex URL, smoke cho nhóm
+giỏ hàng và tài liệu nghiệm thu. Test rò rỉ trường đăng ký được sửa để nhận danh sách
+tên khóa từ fixture, tránh đưa giá trị tài khoản vào phần introspection của lỗi.
+Script khởi động được sửa sau khi quan sát lỗi nginx giữ IP cũ. Xem commit kế tiếp
+trên nhánh hoàn thiện để đối chiếu.
+
+Chạy nhiều `--browser` trong một lệnh phát cảnh báo ở BDD do fixture được tạo động;
+đã chạy bổ sung BDD trên WebKit riêng. CI dùng mỗi trình duyệt một job nên tránh vấn
+đề này. Kết quả chạy và các giới hạn được ghi riêng, không suy diễn đã có CI mới.
+
+AI hỗ trợ soạn phân công và tài liệu ôn; mỗi người cần tự xác nhận phần mình. Các
+commit do trợ lý tạo dùng danh tính Git đã cấu hình của `letrungviet2005`, không gán
+cho hai thành viên khác.
 
 ## PR nghiệm thu và trạng thái trên main
 

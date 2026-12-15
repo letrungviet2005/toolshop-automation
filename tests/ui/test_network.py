@@ -7,6 +7,7 @@ from playwright.sync_api import expect
 
 from pages.home_page import HomePage, PRODUCT_LIST
 
+pytestmark = [pytest.mark.ui, pytest.mark.regression]
 EMPTY_PAGE = {
     "current_page": 1,
     "data": [],
@@ -51,3 +52,22 @@ def test_home_with_empty_product_list_shows_no_results(page):
     home = HomePage(page).open()
     expect(home.no_results).to_have_text("There are no products found.")
     expect(home.product_names).to_have_count(0)
+
+
+def test_home_when_product_api_fails_page_stays_usable(page):
+    """Goal: verify a catalogue API failure leaves the search controls usable.
+    Precondition: the product list request is intercepted with an HTTP 500 response.
+    Expected: the mock is exercised, no products appear and search remains editable."""
+    intercepted = []
+
+    def server_error(route):
+        intercepted.append(route.request.url)
+        route.fulfill(status=500, json={"message": "Simulated catalogue failure"})
+
+    page.route(PRODUCT_LIST, server_error)
+    home = HomePage(page).open()
+    expect(home.search_box).to_be_editable()
+    home.search_box.fill("hammer")
+    expect(home.search_box).to_have_value("hammer")
+    expect(home.product_names).to_have_count(0)
+    assert intercepted, "The simulated server failure must actually intercept a request"

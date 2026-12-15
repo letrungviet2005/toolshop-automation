@@ -24,6 +24,8 @@ class HomePage(BasePage):
         self.sort_select = page.get_by_test_id("sort")
         self.sorting_completed = page.get_by_test_id("sorting_completed")
         self.product_prices = page.get_by_test_id("product-price")
+        self.filter_completed = page.get_by_test_id("filter_completed")
+        self.last_page_names = []
         # B4
         self.price_slider_max = page.get_by_role("slider").nth(1)
         # Next-page control. PROD: <button data-test="pagination-next">. BUGGY: <li class="pagination-next"><a>
@@ -70,8 +72,9 @@ class HomePage(BasePage):
 
     def go_to_next_page(self):
         """Click the next-page control and wait for the new product list."""
-        with self.page.expect_response(lambda r: PRODUCT_LIST.search(r.url) is not None):
+        with self.page.expect_response(lambda r: PRODUCT_LIST.search(r.url) is not None) as response:
             self.pagination_next.click()
+        self.last_page_names = [product["name"] for product in response.value.json()["data"]]
         return self
 
     def prices(self) -> list[float]:

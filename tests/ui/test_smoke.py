@@ -32,7 +32,7 @@ def test_add_three_claw_hammers_updates_cart_badge(page):
     product = HomePage(page).open().open_product("Claw Hammer")
     expect(product.name).to_have_text("Claw Hammer")
     product.add_to_cart(quantity=3)
-    expect(product.toast).to_contain_text("Product added to shopping cart")
+    expect(product.toast).to_have_text("Product added to shopping cart.")
     expect(product.cart_quantity).to_have_text("3")
 
 
@@ -43,7 +43,7 @@ def test_login_nonexistent_email_shows_error(page):
     Precondition: nobody-here@example.com has no account.
     Expected: Invalid email or password appears and the URL ends in /auth/login."""
     login = LoginPage(page).open().login("nobody-here@example.com", "Wrong-Password-123")
-    expect(login.error).to_contain_text("Invalid email or password")
+    expect(login.error).to_have_text("Invalid email or password")
     expect(page).to_have_url(re.compile(r"/auth/login$"))
 
 

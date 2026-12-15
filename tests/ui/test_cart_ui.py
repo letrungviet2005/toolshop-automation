@@ -4,8 +4,10 @@ from playwright.sync_api import expect
 
 from pages.home_page import HomePage
 
+pytestmark = [pytest.mark.ui, pytest.mark.regression]
 
 @pytest.mark.ui
+@pytest.mark.smoke
 def test_cart_line_price_equals_unit_price_times_quantity(page):
     """Goal: verify cart line total and grand total match unit price multiplied by quantity.
     Precondition: fresh browser context with an empty cart and 'Combination Pliers' in catalog.
@@ -26,7 +28,9 @@ def test_cart_continue_shopping_returns_to_home(page):
     """Goal: verify Continue Shopping navigates from the cart back to the product catalog.
     Precondition: fresh browser context with one 'Hammer' added to the cart.
     Expected: clicking Continue Shopping displays the home page product grid again."""
-    cart = HomePage(page).open().open_product("Hammer").add_to_cart().go_to_cart()
+    product = HomePage(page).open().open_product("Hammer").add_to_cart()
+    expect(product.cart_quantity).to_have_text("1")
+    cart = product.go_to_cart()
     expect(cart.product_titles.first).to_have_text("Hammer")
     cart.continue_shopping.click()
     expect(HomePage(page).product_names.first).to_be_visible()
