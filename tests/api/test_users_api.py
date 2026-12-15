@@ -4,12 +4,13 @@ import pytest
 pytestmark = [pytest.mark.api, pytest.mark.regression]
 
 
-def test_register_response_does_not_expose_password(test_user):
+def test_register_response_does_not_expose_password(registration_fields):
     """Goal: ensure registration does not return a password or password hash.
     Precondition: the session registers a unique account through APIRequestContext.
     Expected: the successful registration JSON has no password field."""
-    body = test_user["registration"]
-    assert "password" not in body, f"Registration must omit password; returned keys: {list(body)}"
+    assert "password" not in registration_fields, (
+        f"Registration must omit password; returned keys: {registration_fields}"
+    )
 
 
 def test_login_with_own_account_returns_bearer_token(api, test_user):

@@ -2,8 +2,16 @@
 
 Một lỗi chỉ được tính khi: chạy **xanh trên PROD**, **đỏ trên BUGGY**, sai hành vi nghiệp vụ (không do khác dữ liệu, khác môi trường hay test viết sai), có bằng chứng kèm theo và mô tả rõ kỳ vọng so với thực tế. Nhiều test đỏ do cùng một nguyên nhân nghiệp vụ được gộp thành 1 lỗi.
 
+**Cập nhật ngày 15/12/2026: 7 lỗi độc lập** — năm lỗi lịch sử bên dưới và hai lỗi
+BUG-007/BUG-008 mới được trợ lý tái hiện trên Docker nội bộ. Đây là lỗi trong ứng dụng
+Toolshop dành cho thực hành kiểm thử, không phải phát hiện về Google AI Pro.
+Lượt chạy mới: PROD Chromium 37 passed; Firefox/WebKit tổng 59 passed, sau đó bổ sung
+BDD WebKit và smoke (9 passed). BUGGY: **14 failed, 22 passed, 1 error** trong 37 case.
+Chi tiết môi trường, phạm vi và bằng chứng ở cuối file; chưa khẳng định thành viên
+khác trong nhóm đã tái hiện thủ công.
+
 - **Lượt chạy đối chiếu cục bộ**: `BASE_URL=https://with-bugs.practicesoftwaretesting.com API_URL=https://api-with-bugs.practicesoftwaretesting.com ROUTE_PREFIX=/# pytest -n 2 -v --screenshot only-on-failure --tracing retain-on-failure`, ngày `2026-12-11`, nhánh `sprint-3/buggy-ci` (`10 failed, 18 passed, 1 error` trên BUGGY; toàn bộ `29 passed` trên PROD).
-- **Tổng số lỗi có cơ sở sau audit**: **5 lỗi** (`BUG-001`, `BUG-002`, `BUG-004`, `BUG-005`, `BUG-006`). `BUG-003` không tính; xem phân loại bên dưới.
+- **Tổng số lỗi lịch sử có cơ sở sau audit 11–13/12**: **5 lỗi** (`BUG-001`, `BUG-002`, `BUG-004`, `BUG-005`, `BUG-006`). `BUG-003` không tính; xem phân loại bên dưới.
 
 | Mã lỗi | Chức năng | Tiêu đề | Mức độ | Test phát hiện |
 | --- | --- | --- | --- | --- |
@@ -12,6 +20,8 @@ Một lỗi chỉ được tính khi: chạy **xanh trên PROD**, **đỏ trên 
 | BUG-004 | Đăng nhập | Gửi form đăng nhập trống không hiện lỗi bắt buộc từng ô mà hiện `"Invalid email or password"` | High | `tests/ui/test_account_contact.py::test_login_empty_form_shows_required_errors` |
 | BUG-005 | API tìm kiếm sản phẩm | `GET /products/search?q=wrench` trả về cả các sản phẩm không phải cờ lê | High | `tests/api/test_products_api.py::test_search_api_returns_only_matching_names[wrench]` |
 | BUG-006 | Thanh điều hướng & Tìm kiếm | Nhãn nút/menu bị sai chính tả: `"Contakt"` thay vì `"Contact"` và `"Serch"` thay vì `"Search"` | Low | `tests/ui/test_catalog.py::test_header_displays_contact_and_search_labels` |
+| BUG-007 | API đăng ký | Phản hồi thành công trả về trường password với giá trị không rỗng | High | `tests/api/test_users_api.py::test_register_response_does_not_expose_password` |
+| BUG-008 | Bộ lọc giá | Mức giá tối đa 20 vẫn hiển thị Bolt Cutters giá 48.41 | Medium | `tests/ui/test_interactions.py::test_price_slider_max_20_shows_only_products_up_to_20` |
 
 ---
 
@@ -76,7 +86,7 @@ Một lỗi chỉ được tính khi: chạy **xanh trên PROD**, **đỏ trên 
 - **Kết quả thực tế:** API trả về 4 sản phẩm gồm `['Adjustable Wrench', 'Angled Spanner', 'Phillips Screwdriver', 'Circular Saw']` — có 3 sản phẩm không chứa `wrench`.
 - **Test phát hiện:** `tests/api/test_products_api.py::test_search_api_returns_only_matching_names[wrench]`
 - **Đối chiếu PROD / BUGGY:** PROD: `PASSED` | BUGGY: `FAILED` (`AssertionError: ['Adjustable Wrench', 'Angled Spanner', 'Phillips Screwdriver', 'Circular Saw']`).
-- **Bằng chứng:** Log phản hồi JSON trong `report-buggy.html` (artifact `report-buggy`) và log pytest của lượt đối chiếu BUGGY.
+- **Bằng chứng:** Log phản hồi JSON trong `report-buggy.html` (artifact `report-buggy`) và log pytest của lượt đối chiếu BUGGY. [Ảnh trích nguyên văn assertion của lượt chạy mới](screenshots/BUG-005-api.png); ảnh là bản trình bày đoạn log JUnit, không phải ảnh giao diện ứng dụng.
 
 ---
 
@@ -95,9 +105,57 @@ Một lỗi chỉ được tính khi: chạy **xanh trên PROD**, **đỏ trên 
 
 ---
 
+## BUG-007 - Phản hồi đăng ký trả trường password
+
+- **Chức năng:** API đăng ký tài khoản.
+- **Môi trường:** Docker nội bộ `sprint5-with-bugs:2.5`, API `http://localhost:8091`;
+  đối chiếu `sprint5:2.5` trên cùng máy. Tái hiện ngày 15/12/2026.
+- **Các bước tái hiện:**
+  1. Đăng ký tài khoản mới do nhóm tự tạo bằng payload mà fixture `register_user` hỗ trợ.
+  2. Kiểm tra status 201 và danh sách khóa trong JSON phản hồi.
+  3. Kiểm tra trường `password` có tồn tại và có rỗng không, không công bố giá trị.
+- **Kết quả mong đợi:** Phản hồi đăng ký không có trường `password`, kể cả bản dẫn xuất.
+- **Kết quả thực tế:** Khóa trả về chứa `password`; kiểm tra bổ sung ghi nhận chuỗi
+  64 ký tự hex, không rỗng, khác mật khẩu gửi lên. Không kết luận thuật toán băm và
+  không mô tả đây là lộ mật khẩu rõ.
+- **Test phát hiện:** `tests/api/test_users_api.py::test_register_response_does_not_expose_password`.
+- **Đối chiếu:** PROD passed; BUGGY failed với
+  `Registration must omit password; returned keys: ['first_name', 'last_name', 'address', 'phone', 'dob', 'password', 'email', 'city', 'state', 'country', 'postcode', 'role', 'id']`.
+- **Tác động và đề xuất:** API trả dữ liệu liên quan mật khẩu không cần thiết cho client;
+  loại trường này trong serialization/resource. Cần xác minh thuật toán và cách sử dụng
+  giá trị trước khi kết luận thêm về khả năng khai thác.
+- **Bằng chứng:** [Ảnh trích assertion thực tế](screenshots/BUG-007-password-field.png)
+  được trình bày từ log JUnit; dữ liệu tài khoản đã lược bỏ. Báo cáo nguồn là
+  `report-buggy-20261215.html` và `test-results/buggy-20261215.xml` (không commit kết quả chạy).
+
+## BUG-008 - Mức giá tối đa 20 vẫn hiển thị giá 48.41
+
+- **Chức năng:** Bộ lọc khoảng giá trên catalog.
+- **Môi trường:** Docker nội bộ `sprint5-with-bugs:2.5`, UI `http://localhost:4200/#/`;
+  PROD là `sprint5:2.5`. Tái hiện ngày 15/12/2026.
+- **Các bước tái hiện:**
+  1. Mở trang chủ bằng context mới, không chọn bộ lọc khác.
+  2. Focus tay nắm tối đa và nhấn PageDown bốn lần như test.
+  3. Chờ phản hồi cuối và lưới hiển thị đúng danh sách tên của phản hồi.
+  4. Kiểm tra `aria-valuenow=20` rồi đọc giá tất cả thẻ đang hiển thị.
+- **Kết quả mong đợi:** Danh sách không rỗng và tất cả giá <= 20.
+- **Kết quả thực tế:** Giá trị slider đã là 20 nhưng danh sách giá là
+  `[14.15, 12.01, 48.41, 14.24, 9.17, 13.41, 12.58, 11.48, 11.14]`.
+  Sản phẩm Bolt Cutters có giá 48.41. Không kết luận nguyên nhân nằm ở UI hay API
+  chỉ từ assertion này.
+- **Test phát hiện:** `tests/ui/test_interactions.py::test_price_slider_max_20_shows_only_products_up_to_20`.
+- **Đối chiếu:** PROD passed ở ba browser; BUGGY failed tại assertion giới hạn giá,
+  sau khi assertion giá trị slider và danh sách tên đã passed. Trợ lý chạy lại thao tác
+  độc lập, thu được cùng chín giá; đây không phải bản ghi tái hiện của thành viên khác.
+- **Tác động và đề xuất:** Kết quả lọc không đúng mức giá người dùng chọn. Xác minh
+  tham số lọc gửi đi và điều kiện truy vấn phía API; giữ test hiện tại làm regression.
+- **Bằng chứng:** [Ảnh toàn trang khi tái hiện](screenshots/BUG-008-slider.png), hiển thị
+  đồng thời slider 20 và Bolt Cutters 48.41. Trace của test nằm trong thư mục node tương
+  ứng thuộc `test-results/buggy-20261215/`.
+
 ## Không tính (Phân loại các test đỏ không phải lỗi nghiệp vụ độc lập)
 
-Theo mục 4.3 bài đọc buổi 4 và hướng dẫn Sprint 3, các test đỏ dưới đây đã được kiểm tra log và **không tính** vào tổng số 5 lỗi có cơ sở:
+Theo mục 4.3 bài đọc buổi 4 và hướng dẫn Sprint 3, các test đỏ dưới đây đã được kiểm tra log và **không tính** vào tổng số lỗi có cơ sở:
 
 | Node ID | Trạng thái BUGGY | Phân loại | Lý do loại trừ |
 | --- | --- | --- | --- |
@@ -164,3 +222,36 @@ Bảng đối chiếu dưới đây giữ **5 nguyên nhân độc lập**, khô
 
 Tất cả test trên pass ở PROD và fail ở BUGGY trong cùng lượt CI. BUG-003 và ứng viên slider
 vẫn ngoài tổng; chưa xác minh thành viên khác đã tái hiện thủ công năm lỗi.
+
+## Lượt xác minh mới ngày 15/12/2026 — bản 37 case
+
+Các mục CI trước đó là lịch sử bản 33 case. Ở lần cập nhật này, slider đã được xác
+minh lại và chuyển từ ứng viên thành BUG-008; không áp dụng ngược kết luận vào lịch sử.
+
+- Môi trường Python 3.12.10, dependency đúng `requirements.txt`; Docker image tag 2.5.
+- PROD: `pytest --browser chromium -n 2` kèm trace/screenshot/HTML: **37 passed**.
+- PROD Firefox và WebKit trong một lệnh: **59 passed**; API dùng chung, 22 UI được
+  nhân theo browser, hai BDD chạy trên browser đầu. Do cảnh báo multi-browser của plugin,
+  đã chạy bổ sung `pytest -m 'smoke or bdd' --browser webkit`: **9 passed**.
+- Sau khi neo regex URL, test footer được chạy lại trên ba browser: **3 passed**.
+- BUGGY: cùng suite và assertion, chỉ đổi `ROUTE_PREFIX=/#` và Docker SPRINT;
+  **14 failed, 22 passed, 1 error**. Có **14 trace và 12 screenshot** trong thư mục
+  `test-results/buggy-20261215/`.
+- Báo cáo gốc: `report-prod-chromium.html`, `report-prod-firefox-webkit.html`,
+  `report-prod-smoke-bdd-webkit.html`, `report-prod-footer.html`,
+  `report-buggy-20261215.html` và JUnit `test-results/buggy-20261215.xml`.
+  Các file chạy cục bộ được ignore; chỉ đưa ảnh đã kiểm tra vào Git.
+- Năm lỗi lịch sử tái hiện lại, thêm BUG-007 và BUG-008 thành **7 lỗi độc lập**.
+  Hai BDD trùng BUG-002; các ca trong phần Không tính giữ nguyên phân loại.
+- Lỗi 502 khi đổi Docker SPRINT là lỗi môi trường: nginx giữ IP upstream cũ.
+  Đã sửa script khởi động và chạy lại thành công trước khi chạy suite BUGGY;
+  không tính 502 là lỗi nghiệp vụ của Toolshop.
+
+Các kết quả trên là chạy cục bộ của trợ lý. Chưa dùng chúng làm bằng chứng CI mới,
+chưa xác nhận người khác đã tái hiện thủ công và chưa nhận thay điểm của giảng viên.
+
+Sau khi sửa fixture của BUG-007 để chỉ đưa tên khóa vào traceback, test được chạy
+lại riêng trên BUGGY và vẫn failed đúng trường password; không in giá trị tài khoản.
+Chuyển Docker về PROD bằng script đã sửa rồi chạy toàn bộ API và ca Continue Shopping
+độc lập: **14 passed**. Báo cáo bổ sung là `report-buggy-password-check.html` và
+`report-prod-final-api-cart.html` (ignore khỏi Git).

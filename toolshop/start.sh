@@ -19,6 +19,11 @@ done
 echo "Loading seed data ($SPRINT)..."
 dc exec -T laravel-api php artisan migrate:fresh --seed --force > /dev/null
 
+# nginx resolves the FastCGI hostname when it starts. Switching SPRINT recreates
+# laravel-api with a new address while nginx may keep the previous address.
+echo "Refreshing the API proxy after container recreation..."
+dc restart web
+
 echo "Waiting for the API..."
 curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8091/status
 echo

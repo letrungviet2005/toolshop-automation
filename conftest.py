@@ -127,7 +127,13 @@ def test_user(api: APIRequestContext) -> dict:
     response = register_user(api, email, password)
     assert response.status == 201, f"register failed: {response.status} {response.text()}"
     body = response.json()
-    return {"email": email, "password": password, "id": body["id"], "registration": body}
+    return {"email": email, "password": password, "id": body["id"], "registration_fields": list(body)}
+
+
+@pytest.fixture(scope="session")
+def registration_fields(test_user: dict) -> list[str]:
+    """Expose only field names to the failure report, without account credentials."""
+    return test_user["registration_fields"]
 
 
 @pytest.fixture(scope="session")

@@ -32,7 +32,7 @@ def test_footer_github_link_opens_in_new_tab(page, source_repository_url):
     try:
         assert github_tab is not page
         expect(github_tab).to_have_url(
-            re.compile(re.escape(source_repository_url) + r"(?:[/?#].*)?$")
+            re.compile("^" + re.escape(source_repository_url) + r"(?:[/?#].*)?$")
         )
         expect(page).to_have_url(original_url)
         expect(home.product_names.first).to_be_visible()

@@ -7,6 +7,7 @@ from pages.home_page import HomePage
 pytestmark = [pytest.mark.ui, pytest.mark.regression]
 
 @pytest.mark.ui
+@pytest.mark.smoke
 def test_cart_line_price_equals_unit_price_times_quantity(page):
     """Goal: verify cart line total and grand total match unit price multiplied by quantity.
     Precondition: fresh browser context with an empty cart and 'Combination Pliers' in catalog.
